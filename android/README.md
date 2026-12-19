@@ -1,12 +1,16 @@
-# Lab Manager Fdu · Android 0.3.2
+# Lab Manager Fdu · Android 0.3.3
 
-[下载签名 APK](https://github.com/Taotaq/Lab-Manager-Fdu/releases/download/android-v0.3.2/Lab-Manager-Fdu-0.3.2.apk) · [校验文件](https://github.com/Taotaq/Lab-Manager-Fdu/releases/download/android-v0.3.2/Lab-Manager-Fdu-0.3.2.apk.sha256) · [网页版](https://lab-manager-fdu.auburnmonk4.chatgpt.site/)
+[下载签名 APK](https://github.com/Taotaq/Lab-Manager-Fdu/releases/download/android-v0.3.3/Lab-Manager-Fdu-0.3.3.apk) · [校验文件](https://github.com/Taotaq/Lab-Manager-Fdu/releases/download/android-v0.3.3/Lab-Manager-Fdu-0.3.3.apk.sha256) · [网页版](https://lab-manager-fdu.auburnmonk4.chatgpt.site/)
 
 支持 Android 8.0 及以上版本，建议使用新版系统 WebView。APK 使用项目独立签名，未通过应用商店分发。使用系统浏览器下载并通过系统安装界面安装。如设备由机构管理，请按设备管理要求操作。
 
 ## 本次更新
 
-登录后在「我的实验室 → 个人大模型 API」填写自己的密钥。默认选择复旦 CFFF 的 DeepSeek，安卓内置页面从设备直接访问校内 HTTPS 接口，需要校园网和有效证书，尚未在校内实测。支持测试连接、粘贴文字整理和管理员拍照复核。刷新或退出后需重新输入。商业服务使用独立密钥，经台账服务端转发，可能计费。[使用和隐私说明](https://github.com/Taotaq/Lab-Manager-Fdu#个人大模型-api)
+底部「更多」改为「我的」，打开后可在同一页查看账号、角色和借出数量，进入试剂柜、预警、报表、AI 助手与账号设置。管理员还可以拍照建账、导入 Excel、管理成员。小屏可向上滑动查看全部入口。
+
+## 个人大模型 API
+
+登录后在「我的 → 个人大模型 API」填写自己的密钥。默认选择复旦 CFFF 的 DeepSeek，安卓内置页面从设备直接访问校内 HTTPS 接口，需要校园网和有效证书，尚未在校内实测。支持测试连接、粘贴文字整理和管理员拍照复核。刷新或退出后需重新输入。商业服务使用独立密钥，经台账服务端转发，可能计费。[使用和隐私说明](https://github.com/Taotaq/Lab-Manager-Fdu#个人大模型-api)
 
 ## 联网使用
 

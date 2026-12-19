@@ -83,3 +83,64 @@ main .overview .primary:only-child{display:flex}
  .overview .actions .btn.primary:not(:only-child){display:none}
 }
 @container(max-width:365px){.start .btn{padding-inline:7px}.start .actions{flex-wrap:wrap;justify-content:center}.overview .btn{font-size:11px}}
+
+/* Full-page account and laboratory navigation */
+.accountPage{display:grid;gap:var(--gap);max-width:1080px;margin-inline:auto}
+.accountTitle,.accountRow,.accountExit,.accountBanner,.accountName p,.accountTools button{display:flex;align-items:center}
+.accountTitle{justify-content:space-between}
+.accountTitle .btn{height:34px;padding:0 2px;font-size:13px}
+.accountPage .card{overflow:hidden}
+.accountPage section>h2{font-size:16px;padding:17px 20px 4px}
+.accountBanner{isolation:isolate;position:relative;overflow:hidden;padding:26px;gap:17px;background:linear-gradient(107deg,#103e92,#092d63 48%,#092841);color:white}
+.accountBanner .campus{width:62%;max-width:510px;background-position:65% 54%;mask-image:linear-gradient(90deg,transparent,#000 63%)}
+.accountAvatar{display:grid;place-items:center;flex:none;width:60px;height:60px;border:2px solid #ffffff7a;border-radius:50%;color:#0f3988;background:linear-gradient(150deg,white,#cbdffb);font-size:25px;font-weight:650;text-transform:uppercase;box-shadow:0 0 0 4px #ffffff16}
+.accountName{min-width:0;max-width:68%;text-shadow:0 1px 4px #082559}
+.accountName h2{font-size:21px;overflow-wrap:anywhere;color:white}
+.accountName p{color:#e1ecff;gap:10px;font-size:13px;margin:6px 0 0;flex-wrap:wrap}
+.accountName p span{background:#ffffff21;border:1px solid #ffffff45;border-radius:6px;padding:0 8px;color:white;font-size:12px}
+.accountRow,.accountExit{width:100%;gap:11px;min-height:51px;padding:9px 20px;text-align:left;font-size:14px;color:var(--text)}
+.accountRow>span{flex:1}
+.accountRow>.icon:first-child,.accountRow strong{color:var(--brand)}
+.accountRow>.icon:last-child{color:#8294ae}
+.accountRow+.accountRow{border-top:1px solid #edf1f7}
+.accountTools>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));padding:6px 10px 13px}
+.accountTools button{flex-direction:column;justify-content:center;min-height:86px;gap:7px;border-radius:10px;font-size:14px;color:var(--text)}
+.accountTools button>span{display:grid;place-items:center;position:relative;width:42px;height:42px;border-radius:13px;background:#eaf1ff;color:#15499d}
+.accountTools [data-do="go:review"]>span,.accountTools [data-do="go:reports"]>span{background:#e7f5f5;color:#17666e}
+.accountTools [data-do="go:alerts"]>span{background:#fff3df;color:#a66012}
+.accountTools small{position:absolute;right:-9px;top:-4px;min-width:19px;padding:1px 4px;border-radius:14px;background:#bd492f;border:1.5px solid white;color:white;font-size:10px;line-height:14px}
+.accountGroups{display:grid;gap:var(--gap);grid-template-columns:repeat(2,minmax(0,1fr))}
+.accountExit{justify-content:center;color:#a33739;min-height:46px}
+.accountRow:is(:hover,:active),.accountTools button:is(:hover,:active){background:#f2f7ff;color:var(--brand)}
+.accountExit:is(:hover,:active){background:#fff5f5}
+.accountPage section button:focus-visible{outline-offset:-3px}
+@container (max-width:870px){
+ header .profile{display:none}
+ .accountPage{gap:12px}
+ .accountBanner{padding:19px 18px;gap:14px}
+ .accountAvatar{width:50px;height:50px;font-size:21px}
+ .accountTitle h1{font-size:22px}
+ .accountName h2{font-size:18px}
+ .accountPage section>h2{font-size:15px;padding:13px 15px 3px}
+ .accountRow{padding:9px 15px;min-height:47px}
+ .accountTools button{font-size:13px;min-height:78px;gap:6px}
+}
+@container (max-width:650px){
+ .accountBanner .campus{width:70%;background-position:72% center;opacity:.84}
+ .accountTools>div{grid-template-columns:repeat(3,minmax(0,1fr));padding:4px 6px 8px}
+ .accountGroups{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .accountGroups .accountRow{padding-inline:12px;gap:6px;font-size:13px;min-height:49px}
+ .accountGroups .accountRow>.icon:first-child{width:17px}
+ .accountGroups .accountRow>.icon:last-child{width:13px}
+ .accountPage,.accountGroups{gap:10px}
+ .accountTools button>span{width:37px;height:37px;border-radius:11px}
+}
+
+@container (max-width:374px){
+ .accountGroups .accountRow>.icon:last-child{display:none}
+ .accountGroups .accountRow{padding-inline:9px}
+}
+@container (max-width:340px){
+ .accountGroups{grid-template-columns:minmax(0,1fr)}
+ .accountGroups .accountRow>.icon:last-child{display:block}
+}

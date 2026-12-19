@@ -8,8 +8,6 @@ async function handle(cmd){
  case 'device':closeModal();document.body.classList.toggle('phone');document.querySelector('.workspace').scrollTop=0;break;
  case 'close':cancelReview();break;
  case 'help':help();break;
- case 'profile':profile();break;
- case 'more':openModal('more','更多功能',`<div class="menu-links">${['cabinets',...(admin?['scan','review']:[]),'alerts','reports'].map(k=>btn('go:'+k,...nav[k])).join('')}${btn('profile','我的实验室','user-round')}${btn('help','使用帮助','circle-help')}</div>`);break;
  case 'list':go('inventory',{filter:a});break;
  case 'peek':state.preview=a;render();break;
  case 'floor':go('inventory',{ledgerCab:state.cab,floor:a});break;

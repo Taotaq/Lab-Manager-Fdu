@@ -210,7 +210,7 @@ def check():
     fill(reason='复核后恢复')
     submit()
     assert page.evaluate('db.archived.length')==0
-    click('profile')
+    click('go:profile')
     click('users')
     fill(name='访客',password='test-account')
     page.select_option('select[name="role"]','viewer')
@@ -222,6 +222,15 @@ def check():
     click('go:home')
     page.wait_for_timeout(3100)
     save('v3mobile')
+    click('go:profile')
+    assert page.locator('nav [aria-current="page"]').inner_text()=='我的'
+    assert page.locator('.accountTools button').count()==6 and not page.locator('.shade').count()
+    click('ai:open')
+    click('close')
+    assert page.locator('.accountPage').is_visible()
+    page.locator('.accountExit').scroll_into_view_if_needed()
+    assert page.evaluate("document.querySelector('.accountExit').getBoundingClientRect().bottom<=document.querySelector('nav').getBoundingClientRect().top")
+    click('go:home')
     click('capture')
     save('v3mobileform')
     click('close')
@@ -229,16 +238,20 @@ def check():
     check_scan()
     for width in [320,390,768,920,1080,1440]:
         page.set_viewport_size(dict(width=width,height=850))
-        for name in ['home','inventory','cabinets','alerts','reports','review','records','scan']:
+        for name in ['home','inventory','cabinets','alerts','reports','review','records','scan','profile']:
             page.evaluate("name=>go(name)",name)
             if page.evaluate("document.querySelector('.workspace').scrollWidth>document.querySelector('.workspace').clientWidth+2"):
                 raise AssertionError((width,name))
-    click('profile')
+    click('go:profile')
     click('logout')
     fill(name='访客',password='test-account')
     page.locator('#login button').click()
     ready()
     assert not btn('new').count()
+    click('go:profile')
+    assert page.locator('.accountTools button').count()==3
+    assert page.locator('.accountName h2').inner_text()=='访客'
+    assert not btn('users').count()
     assert page.evaluate("fetch('/api/scan').then(r=>r.status)")==403
     assert page.evaluate("fetch('/api/bottle',{method:'POST',headers:{'Content-Type':'application/json','X-Lab':'2'},body:JSON.stringify({op:'borrow',id:'FDU-0001'})}).then(r=>r.status)")==403
     print('PASS layouts and permissions')

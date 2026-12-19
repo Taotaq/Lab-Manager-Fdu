@@ -85,10 +85,6 @@ function archiveAction(id,op){
 function cabinetForm(){
  openModal('cabinet','设置试剂柜',infoBox('新建试剂柜，或输入相同房间和柜号扩展层数。')+fields('cabinet',positions({room:'',cabinet:''},true)),btn('close','取消')+submit('保存柜层'))
 }
-function profile(){
- openModal('profile','我的实验室',`<div class="summary"><span class="avatar">${esc(person[0])}</span><section><h2>${esc(person)}</h2><p>${roles[db.user.role]} · 本地台账 V0.3</p></section></div>
- <div class="menu-links">${btn('mine','我借出的试剂','arrow-left-right')}${admin?btn('users','成员管理','user-round'):''}${btn('ai:open','个人大模型 API','settings-2')}${btn('ai:paste','整理标签文字','scan')}${btn('password','更改密码','settings-2')}${btn('reload','刷新台账','refresh-cw')}${btn('help','使用帮助','circle-help')}${btn('logout','退出登录','log-out')}</div>`)
-}
 function users(){
  openModal('users','成员管理',`<div class="users">${db.accounts.map((u,i)=>`<div><strong>${esc(u.name)}</strong>${badge(roles[u.role],u.active?'blue':'orange')}${u.name===person?'当前账号':btn('toggle:'+i,u.active?'停用':'启用','','link')}</div>`).join('')}</div><h3>添加成员</h3>`+fields('add',
  input('name','登录名','','maxlength="24" required autocomplete="off"')+input('password','初始密码','','minlength="8" required autocomplete="new-password"','password')+

@@ -16,9 +16,10 @@ function shell(){
  <button class="quick" data-do="search" aria-label="全局搜索">${ic('search',17)}<span>搜索试剂、CAS 号或位置</span><kbd>Ctrl K</kbd></button>
  <button class="round device" data-do="device" title="切换手机预览" aria-label="切换手机预览">${ic('smartphone',20)}</button>
  <button class="round notif" data-do="go:alerts" title="预警中心" aria-label="预警中心">${ic('bell',20)}${db.bottles.some(warn)?'<i></i>':''}</button>
- <button class="profile" data-do="profile"><span class="avatar">${esc(person.slice(0,1))}</span><span>${esc(person)}</span>${ic('chevron-down',15)}</button>
+ <button class="profile" data-do="go:profile" title="我的"><span class="avatar">${esc(Array.from(person)[0])}</span><span>${esc(person)}</span>${ic('chevron-right',15)}</button>
  </header><main>${pages[state.page]()}</main></div>
- <nav>${[['home','工作台','layout-dashboard'],['inventory','台账','flask-conical'],['capture',admin?'新增':'搜索',admin?'plus':'search'],['records','借还','arrow-left-right'],['more','更多','grid-2x2']].map(([k,l,i])=>btn(k==='more'||k==='capture'?k:'go:'+k,l,i,k==='capture'?'shutter':(k===state.page||k==='more'&&!['home','inventory','records'].includes(state.page))?'active':'')).join('')}</nav>
+ <nav>${[['home','工作台','layout-dashboard'],['inventory','台账','flask-conical'],['capture',admin?'新增':'搜索',admin?'plus':'search'],['records','借还','arrow-left-right'],['profile','我的','user-round']].map(([k,l,i])=>
+  btn(k==='capture'?k:'go:'+k,l,i,k==='capture'?'shutter':k===state.page?'active':'',k===state.page?'aria-current="page"':'')).join('')}</nav>
  <button class="exit-device" data-do="device">${ic('monitor',18)} 返回电脑视图</button>`;
 }
 function metrics(){
@@ -82,7 +83,45 @@ function cabinetsPage(){
 function records(){
  return title('借还记录','查看借出中的试剂与全部操作流水',btn('search','按瓶号查找','search','primary'))+`<section class="card"><div class="section-title">${tabs([['out','借出中'],['mine','我借出的'],['track','全部动态']],state.history,'history')}</div>${state.history==='track'?activity(db.events):table(findBottles('','out').filter(b=>state.history==='out'||b.loan.by===person),'loan')}</section>`
 }
-const pages={scan:()=>scanPage(),home,inventory,cabinets:cabinetsPage,records,alerts:inventory,reports:()=>reports(),review:()=>reviewPage()};
+function profilePage(){
+ const loans=db.bottles.filter(b=>b.loan?.by===person).length;
+ const alerts=db.bottles.filter(warn).length;
+ const tools=[
+  ['go:cabinets',...nav.cabinets],
+  ...(admin?[['go:scan',...nav.scan],['go:review',...nav.review]]:[]),
+  ['go:alerts',...nav.alerts,alerts],['go:reports',...nav.reports],
+  ...(admin?[['users','成员管理','user-round']]:[])
+ ];
+ const row=(action,label,icon,value='')=>`<button type="button" class="accountRow" data-do="${action}">${ic(icon,19)}<span>${label}</span>${value}${ic('chevron-right',16)}</button>`;
+ return `<div class="accountPage">
+ <div class="accountTitle"><h1>我的</h1>${btn('reload','刷新台账','refresh-cw','link')}</div>
+ <section class="card accountIdentity" aria-label="个人信息">
+  <div class="accountBanner"><div class="campus" aria-hidden="true"></div>
+   <span class="accountAvatar" aria-hidden="true">${esc(Array.from(person)[0])}</span>
+   <div class="accountName"><h2>${esc(person)}</h2>
+    <p><span>${roles[db.user.role]}</span>${document.body.hasAttribute('data-windows')?'本地台账':'共享台账'}</p></div>
+  </div>
+  ${row('mine','我借出的试剂','arrow-left-right',`<strong>${loans} 瓶</strong>`)}
+ </section>
+ <section class="card accountTools"><h2>实验室管理</h2><div>
+  ${tools.map(([action,label,icon,count])=>`<button type="button" data-do="${action}">
+   <span>${ic(icon,22)}${count?`<small>${count>99?'99+':count}</small>`:''}</span>${label}
+  </button>`).join('')}
+ </div></section>
+ <div class="accountGroups">
+  <section class="card"><h2>AI 助手</h2>
+   ${row('ai:open','个人大模型 API','settings-2')}
+   ${row('ai:paste','整理标签文字','scan')}
+  </section>
+  <section class="card"><h2>账号与帮助</h2>
+   ${row('password','更改密码','shield-check')}
+   ${row('help','使用帮助','circle-help')}
+  </section>
+ </div>
+ <button type="button" class="card accountExit" data-do="logout">${ic('log-out',17)}退出登录</button>
+ </div>`
+}
+const pages={profile:profilePage,scan:()=>scanPage(),home,inventory,cabinets:cabinetsPage,records,alerts:inventory,reports:()=>reports(),review:()=>reviewPage()};
 function render(){ $('app').innerHTML=shell() }
 function go(page,params={}){
  closeModal();

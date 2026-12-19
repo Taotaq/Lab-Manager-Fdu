@@ -132,7 +132,7 @@ const personalAI=(()=>{
    return
   }
   const c=current()
-  if(!c)throw Error('请先在「我的实验室 → 个人大模型 API」启用个人密钥')
+  if(!c)throw Error('请先在「我的 → 个人大模型 API」启用个人密钥')
   if(op==='extract'){
    const el=$('aiResult');el.textContent='正在整理…';$('form-error').textContent=''
    try{
