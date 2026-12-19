@@ -1,10 +1,18 @@
 (() => {
   if (window.LabMobile) return;
-  let channel, viewer, downloading = false, visible = true;
+  let channel, viewer, downloading = false, visible = true, campusCall;
   addEventListener('message', event => {
     if (event.data === 'lab-port-v1' && event.ports[0] && !channel) {
       channel = event.ports[0];
       channel.onmessage = e => {
+        if(e.data.startsWith('campus:')){
+          const answer=campusCall;
+          campusCall=null;
+          const text=e.data.slice(7);
+          if(text)answer?.resolve(text);
+          else answer?.reject(Error('CFFF 连接失败，请检查校园网、HTTPS 和密钥。'));
+          return;
+        }
         downloading = false;
         toast(e.data);
       };
@@ -83,6 +91,13 @@
     } catch { /* A transient network failure must not discard open input. */ }
   }
   window.LabMobile = {
+    campus(payload) {
+      if(!channel||campusCall)throw Error('校内连接未就绪，请稍后重试');
+      return new Promise((resolve,reject)=>{
+        channel.postMessage('campus:'+JSON.stringify(payload));
+        campusCall={resolve,reject};
+      });
+    },
     browser() { channel?.postMessage('browser'); },
     resume() { visible = true; sync(); },
     pause() { visible = false; if (typeof modal !== 'undefined' && modal === 'camera') closeModal(); },

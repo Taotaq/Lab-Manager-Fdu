@@ -1,0 +1,12 @@
+#llmForm,.aiHead{display:grid;gap:13px}
+.aiHead{grid-template-columns:auto minmax(0,1fr);padding:15px;border-radius:10px;background:linear-gradient(112deg,#e8f1fd,#f4f8ff);border:1px solid #dae8f9;color:#123e7a;align-items:start}
+.aiHead p,#aiHint,#aiURL,#aiReport{margin:3px 0 0;line-height:1.65;font-size:13px;color:#536986;overflow-wrap:anywhere}
+#llmForm .field{margin:0;min-width:0}
+#llmForm select,#llmForm input,#aiText{min-width:0;max-width:100%}
+#aiURL{margin-top:-9px;color:#315986}
+#aiHelper[hidden],#aiReport:empty,#llmForm .error:empty{display:none}
+#aiReport{color:#17508d}
+#aiText{width:100%;padding:12px;resize:vertical;border-radius:8px;border:1px solid #ccdbee;font:inherit}
+#aiResult{overflow-wrap:anywhere;color:#173c6e}
+.aiHead+.field{margin-top:16px}
+#llmForm .actions{flex-wrap:wrap;gap:8px}

@@ -24,6 +24,7 @@ public final class MainActivity extends Activity {
     private ValueCallback<Uri[]> picker;
     private PermissionRequest pendingCamera;
     private WebMessagePort port;
+    private boolean campusPending;
     private ByteArrayOutputStream buffer;
     private String filename;
     private byte[] pendingSave;
@@ -220,7 +221,21 @@ public final class MainActivity extends Activity {
 
     // Only permit bounded XLSX data. The destination always comes from the system picker.
     private void receive(String s){
-        if(s==null||pendingSave!=null)return;
+        if(s==null)return;
+        if(s.startsWith("campus:")){
+            if(!active||campusPending||s.length()>48000){notifyWeb("campus:");return;}
+            campusPending=true;
+            WebMessagePort source=port;
+            new Thread(()->{
+                final String answer=Campus.request(s.substring(7));
+                runOnUiThread(()->{
+                    campusPending=false;
+                    if(source==port&&connectedPage())notifyWeb("campus:"+answer);
+                });
+            }).start();
+            return;
+        }
+        if(pendingSave!=null)return;
         if(s.equals("browser")&&active){openBrowser();return;}
         try{
             if(s.startsWith("name:")){

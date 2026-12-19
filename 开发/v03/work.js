@@ -1,5 +1,6 @@
 let preview=null,busy=false;
 function login(setup){
+ personalAI.clear();
  closeModal();clearScans();db=null;person='';preview=null;admin=canUse=false;
  document.body.classList.remove('phone');
  $('app').innerHTML=`<div class="gate"><div class="access">
@@ -23,6 +24,7 @@ async function api(path,data){
 async function refresh(){
  const r=await api('state');
  if(!r.user){login(r.setup);return false}
+ if(person!==r.user.name)personalAI.clear();
  person=r.user.name;admin=r.user.role==='admin';canUse=r.user.role!=='viewer';
  cabinets=r.locations.map(c=>c.room+' / '+c.cabinet);
  db={...r,map:new Map(r.bottles.map(b=>[b.id,b])),archived:r.bottles.filter(b=>b.archived),bottles:r.bottles.filter(b=>!b.archived)};

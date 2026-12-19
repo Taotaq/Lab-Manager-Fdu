@@ -31,6 +31,10 @@ initial.close()
 
 @app.before_request
 def before():
+    if request.path=='/campus':
+        if request.headers.get('Origin')!='https://lab-manager-fdu.auburnmonk4.chatgpt.site' or (request.method!='OPTIONS' and request.headers.get('X-Lab')!='2'):
+            abort(403)
+        return
     if request.method=='POST' and (request.headers.get('X-Lab')!='2' or
            request.headers.get('Origin',request.host_url[:-1])!=request.host_url[:-1]):
         abort(403)
@@ -43,9 +47,13 @@ def before():
 
 @app.after_request
 def finish(res):
+    if request.path=='/campus':
+        res.headers.update({'Access-Control-Allow-Origin':'https://lab-manager-fdu.auburnmonk4.chatgpt.site',
+            'Access-Control-Allow-Methods':'POST','Access-Control-Allow-Headers':'Content-Type,X-Lab',
+            'Access-Control-Allow-Private-Network':'true','Cache-Control':'no-store'})
     if 'c' in g and res.status_code<400:
         g.c.commit()
-    res.headers['Cache-Control']='no-store' if request.path.startswith('/api/') else 'no-cache'
+    res.headers['Cache-Control']='no-store' if request.path.startswith('/api/') or request.path=='/campus' else 'no-cache'
     res.headers['X-Content-Type-Options']='nosniff'
     res.headers['Content-Security-Policy']="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'"
     return res
@@ -83,7 +91,7 @@ def ui(name):
         return send_file(HERE.parent/name)
     if name in ['campus.png','fdu.png','serif.ttf']:
         return send_file(HERE.parent/'assets'/name)
-    if name in ['model.js','view.js','flows.js','work.js','main.js','v02.css','scan.css','scan.js','camera.js']:
+    if name in ['model.js','view.js','flows.js','work.js','main.js','v02.css','scan.css','scan.js','camera.js','llm.js','llm.css']:
         return send_file(HERE/name)
     if name=='icons.js':
         return app.response_class('const icons='+(HERE.parent/'icons.json').read_text(encoding='utf8')+';',mimetype='application/javascript')
@@ -254,6 +262,22 @@ def export():
                                 [m.get(k,'') for k in scans.PROPS]+
                                 [m.get(k+'Ref',b['source']) if m.get('original'+k.capitalize(),b[k])==b[k] else '人工更新' for k in ('name','cas')])
     return send_file(workbook(name,headers,rows,kind=='template'),as_attachment=True,download_name='Lab Manager Fdu-'+name+'.xlsx')
+
+@app.post('/campus')
+@app.post('/api/llm')
+def personal_ai():
+    from llm import invoke
+    campus=request.path=='/campus'
+    if (request.content_length or 0)>(65536 if campus else 2600000):
+        abort(413)
+    data=request.json
+    if not isinstance(data,dict) or (campus and data.get('provider')!='cfff'):
+        abort(403)
+    if not campus:
+        if data.get('owner')!=g.user['name']:
+            abort(403)
+        g.c.commit()
+    return jsonify(text=invoke(data))
 
 if __name__=='__main__':
     logging.basicConfig(level=logging.INFO)

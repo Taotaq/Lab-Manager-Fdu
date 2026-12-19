@@ -1,6 +1,7 @@
 async function handle(cmd){
  const [op,a,b]=cmd.split(':');
  switch(op){
+ case 'ai':return personalAI.action(a);
  case 'go':if(a==='scan')return enterScans();go(a);break;
  case 'photo':return photoAction(a,b);
  case 'device':closeModal();document.body.classList.toggle('phone');document.querySelector('.workspace').scrollTop=0;break;
@@ -48,6 +49,7 @@ document.addEventListener('submit',e=>{
  e.preventDefault();
  const form=e.target, data=Object.fromEntries(new FormData(form));
  guarded(async()=>{
+  if(form.getAttribute('id')==='llmForm')return personalAI.action('save');
   if(form.getAttribute('id')==='scanForm')return confirmScan();
   if(form.id==='login'){
     if(data.op==='setup'&&data.password!==data.repeat)return err('两次输入的密码不一致');

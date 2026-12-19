@@ -87,7 +87,7 @@ function cabinetForm(){
 }
 function profile(){
  openModal('profile','我的实验室',`<div class="summary"><span class="avatar">${esc(person[0])}</span><section><h2>${esc(person)}</h2><p>${roles[db.user.role]} · 本地台账 V0.3</p></section></div>
- <div class="menu-links">${btn('mine','我借出的试剂','arrow-left-right')}${admin?btn('users','成员管理','user-round'):''}${btn('password','更改密码','settings-2')}${btn('reload','刷新台账','refresh-cw')}${btn('help','使用帮助','circle-help')}${btn('logout','退出登录','log-out')}</div>`)
+ <div class="menu-links">${btn('mine','我借出的试剂','arrow-left-right')}${admin?btn('users','成员管理','user-round'):''}${btn('ai:open','个人大模型 API','settings-2')}${btn('ai:paste','整理标签文字','scan')}${btn('password','更改密码','settings-2')}${btn('reload','刷新台账','refresh-cw')}${btn('help','使用帮助','circle-help')}${btn('logout','退出登录','log-out')}</div>`)
 }
 function users(){
  openModal('users','成员管理',`<div class="users">${db.accounts.map((u,i)=>`<div><strong>${esc(u.name)}</strong>${badge(roles[u.role],u.active?'blue':'orange')}${u.name===person?'当前账号':btn('toggle:'+i,u.active?'停用':'启用','','link')}</div>`).join('')}</div><h3>添加成员</h3>`+fields('add',

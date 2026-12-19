@@ -1,3 +1,4 @@
+import {relay} from './llm.js'
 import {check,clean,position,normalize,props,adjust} from './ledger.js'
 import {scan} from './scan.js'
 const json=JSON.stringify, enc=new TextEncoder()
@@ -88,6 +89,7 @@ async function handle(req,env){
   Object.assign(b,{version:1,archived:false,loan:null,source,meta,style:Math.floor(Math.random()*24)})
   return {b,ops:[insert('b:'+b.id,b),insert('e:'+uid(),event(b,'入库',source))]}
  }
+ if(path==='llm'&&post)return reply(await relay(s,u,req))
  if(path.startsWith('scan')){
   allow()
   return replyOrResponse(await scan({s,req,path,env,uid,digest,post,create,u,all}))

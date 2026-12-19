@@ -30,7 +30,7 @@ function scanPage(){
  <div class="actions">${btn('photo:photos','选择照片','image-up','primary')}${btn('photo:camera','拍照','camera')}</div>
  ${fileInput('photos','multiple')}${fileInput('camera','capture="environment"')}
  <small>JPG、PNG、WebP　·　每张 ≤ 12 MB　·　每批最多 20 张</small></div>
- <div class="localInfo">${ic('shield-check',23)}<strong>本机离线识别</strong><p>RapidOCR · 中文 / English</p><small>${visionModel?'可对照 '+esc(visionModel):'视觉模型未启用'}</small></div></section>
+ <div class="localInfo">${ic('shield-check',23)}<strong>本机离线识别</strong><p>RapidOCR · 中文 / English</p><small>${visionModel?'可对照 '+esc(visionModel):''}</small>${btn('ai:open','个人大模型 API','settings-2','link')}</div></section>
  <div id="scanProgress" role="status">${scanMessages.map(m=>`<p>${esc(m)}</p>`).join('')}</div>
  <section class="card queue"><div class="section-title"><h2>待复核　${badge(tray.length+' 瓶','blue')}</h2>${btn('go:scan','刷新','refresh-cw','link')}</div>
  ${tray.map((d,i)=>{
@@ -72,12 +72,12 @@ function photoPanel(photos,editable){
  return `<div class="photoNav">${photos.map((x,i)=>btn('photo:show:'+i,'图 '+(i+1),'',i===photoIndex?'primary':'')).join('')}
  ${editable?btn('photo:supplement','补拍背标','plus','link')+fileInput('supplement'):''}</div>
  <a class="fullLabel" href="${imgPath(p)}" target="_blank" rel="noopener" title="打开原图"><img src="${imgPath(p)}" alt="${esc(p.name)}"><span>${ic('maximize-2',15)} 原图</span></a>
- ${editable?`<div class="photoNav">${btn('photo:retry:ocr','重新识别','refresh-cw','link')}${visionModel?btn('photo:retry:vision','视觉模型对照','eye','link'):''}</div>`:''}
+ ${editable?`<div class="photoNav">${btn('photo:retry:ocr','重新识别','refresh-cw','link')}${personalAI.scanButton()}${visionModel?btn('photo:retry:vision','视觉模型对照','eye','link'):''}</div>`:''}
  <div id="scanStatus" role="status"></div>
  ${Object.entries(p.results).map(([engine,r])=>`<section class="readout"><b>${esc(r.engine)}</b>
  ${r.warnings.map(w=>`<p class="warnText">${esc(w)}</p>`).join('')}
  <div class="candidates">${Object.entries(scanKeys).map(([k,title])=>r.fields[k]?`<button type="button" ${editable?`data-do="photo:${engine}:${k}" title="填入${title}"`:'disabled'}>${title}　${esc(r.fields[k])}${k==='cap'?' '+esc(r.fields.unit):''}</button>`:'').join('')}</div>
- <details><summary>识别原文 · ${r.rows.length} 行</summary>${r.rows.map(([t,n])=>`<div>${esc(t)} <small>${n==null?'':Math.round(n*100)+'%'}</small></div>`).join('')}</details></section>`).join('')}`
+ ${engine==='llm'?'<small>仅作候选，点选后请核对实物。</small>':`<details><summary>识别原文 · ${r.rows.length} 行</summary>${r.rows.map(([t,n])=>`<div>${esc(t)} <small>${n==null?'':Math.round(n*100)+'%'}</small></div>`).join('')}</details>`}</section>`).join('')}`
 }
 function reviewScan(d,index=0){
  editing=d;photoIndex=index;opened=Date.now();
