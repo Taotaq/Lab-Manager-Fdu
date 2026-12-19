@@ -2,6 +2,12 @@
 
 实验室试剂台账、单瓶标签识别、库存查询、借还记录和 Excel 报表。课题组独立项目，非学校官方服务。
 
+## 安卓客户端
+
+[下载 Android 0.3.1 APK](https://github.com/Taotaq/Lab-Manager-Fdu/releases/download/android-v0.3.1/Lab-Manager-Fdu-0.3.1.apk) · [版本与校验文件](https://github.com/Taotaq/Lab-Manager-Fdu/releases/tag/android-v0.3.1) · [使用及构建说明](android/README.md)
+
+支持手机拍照、离线制表和 Excel 导出。内置 WebView 如无法连接云端，可在系统浏览器中登录共享台账。离线清单请及时保存，联网后由管理员核对导入。
+
 ## 共享台账
 
 [进入云端登录页](https://lab-manager-fdu.auburnmonk4.chatgpt.site/) · [GitHub Pages 入口](https://taotaq.github.io/Lab-Manager-Fdu/) · [云端版与部署说明](cloud/README.md)
