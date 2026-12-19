@@ -13,7 +13,7 @@ function login(setup){
  ${input('password','密码','','required minlength="8" maxlength="128" placeholder="至少 8 位" autocomplete="'+(setup?'new-password':'current-password')+'"','password')}
  ${setup?input('repeat','确认密码','','required minlength="8" autocomplete="new-password"','password'):''}
  ${errorLine}<button class="btn primary">${setup?'创建并进入台账':'登录'}${ic('arrow-right')}</button></form>
- <small>V0.3　·　云端共享　·　非学校官方系统</small></section></div></div>`;
+ <small>V0.4　·　云端共享　·　非学校官方系统</small></section></div></div>`;
 }
 async function api(path,data){
  const upload=data instanceof FormData;
@@ -75,7 +75,8 @@ function reviewPage(){
  const t=title('Excel 导入','一行一瓶 · 预览并确认后才会写入库存',fileLink('template','下载空白模板','file-down'));
  if(!preview)return t+`<section class="card importer">
  <div class="upload"><span class="tile green">${ic('file-spreadsheet',32)}</span><h2>导入旧台账</h2><p>拖入 .xlsx 工作簿，或选择本机文件</p>
- ${btn('pick','选择 Excel 文件','image-up','primary')}<input id="xlsx" type="file" accept=".xlsx" hidden><small>只读取第一张表，最多 2,000 行数据、5 MB</small></div>
+ <div class="assistButtons">${btn('pick','按模板导入','image-up')}${btn('assist:pick','智能匹配旧表','file-spreadsheet','primary')}</div>
+ <input id="smartFile" type="file" accept=".xlsx" hidden><input id="xlsx" type="file" accept=".xlsx" hidden><small>只读取第一张表，最多 2,000 行数据、5 MB</small></div>
  <h3>填写规则</h3><p>必填试剂名称、规格、单位、房间、柜号和层位。规格只填数值，余量不明时留空。</p><p>有原瓶号请务必保留。无瓶号时自动分配，按整行内容和相同行的出现次数识别重复。不同批次若完全相同，请提供独立瓶号。</p></section>`;
  const valid=preview.rows.filter(r=>!r.error).length,dup=preview.rows.filter(r=>r.duplicate).length;
  const bad=preview.rows.length-valid-dup;
@@ -90,8 +91,13 @@ function reviewPage(){
 }
 async function upload(file){
  if(!file)return;
+ try{
  const fd=await readBook(file);
  preview={...await api('preview',fd),pg:0,mode:'all',name:file.name};
+ }catch(e){
+  if(/缺少必填列|首张表缺少列|重复表头/.test(e.message))return labAssist.matchSheet(file)
+  throw e
+ }
  $('toast').classList.remove('show');
  render()
 }

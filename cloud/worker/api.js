@@ -148,7 +148,7 @@ async function handle(req,env){
   for(const {row,raw} of d.rows){
    const r={row:Number(row),raw}
    try{
-    check(!raw.invalid,'请检查公式或借出状态')
+    check(!raw.invalid,'请检查公式、单位、瓶数或借出状态')
     const b=normalize(raw)
     if(!b.id){
      const key=await digest(json(b))

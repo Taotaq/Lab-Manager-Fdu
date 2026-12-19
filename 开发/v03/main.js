@@ -1,6 +1,7 @@
 async function handle(cmd){
  const [op,a,b]=cmd.split(':');
  switch(op){
+ case 'assist':return labAssist.run(a);
  case 'ai':return personalAI.action(a);
  case 'go':if(a==='scan')return enterScans();go(a);break;
  case 'photo':return photoAction(a,b);
@@ -87,6 +88,7 @@ document.addEventListener('change',({target:el})=>{
   state[id]=value;state.pg=1;if(id==='cab'||id==='ledgerCab')state.floor='';if(id==='reportCab')state.reportFloor='';render()
  }
  if(id==='photos'||id==='camera'||id==='supplement'){const files=[...el.files];el.value='';guarded(()=>uploadPhotos(files,id==='supplement'))}
+ if(id==='smartFile'){const file=el.files[0];el.value='';if(file)guarded(()=>labAssist.matchSheet(file))}
  if(id==='xlsx'){const file=el.files[0];el.value='';guarded(()=>upload(file))}
  if(id==='unknown'){$('amount').disabled=el.checked;$('amount').value='';$('math').textContent=el.checked?'归还后余量标为待核实':'原余量 '+remain(get(active));$('form-error').textContent=''}
 });

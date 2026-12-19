@@ -1,0 +1,54 @@
+.assistButtons,.batchEntry,.multiHead,.multiSuggestions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.assistButtons{margin:12px 0;justify-content:center}
+.assistButtons .field{flex:1;min-width:150px;margin:0}
+.assistButtons:has(#sheetHead){align-items:end}
+.assistButtons .btn{max-width:100%}
+.assistNote,#sheetStatus,#multiStatus,#sdsResult,.multiInfo,.batchEntry p{font-size:13px;line-height:1.6;color:var(--gray);overflow-wrap:anywhere}
+#sheetMap>label{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) minmax(125px,38%);padding:10px 0;border-bottom:1px solid var(--line);gap:10px}
+#sheetMap small,#sheetMap b,.sdsChoice strong{display:block;overflow-wrap:anywhere}
+#sheetMap select,#sheetHead{width:100%;min-width:0}
+#sheetStatus,#multiStatus{color:var(--brand);margin:8px 0}
+#sdsPanel{margin:0 0 14px;background:white;border-radius:9px;padding:12px;min-width:0}
+#sdsPanel>summary{font-weight:600}
+#sdsText{width:100%;padding:10px;border:1px solid #cdd9ed;border-radius:7px;resize:vertical;color:var(--text);font:inherit}
+#sdsPanel .field{margin:9px 0}
+#sdsPanel .assistButtons{justify-content:flex-start}
+.sdsChoice{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.sdsChoice strong{color:var(--text)}
+.sdsChoice input,.multiItem input[type=checkbox]{width:17px;height:17px;flex:none;accent-color:var(--brand)}
+.batchEntry{padding:17px 20px;justify-content:space-between;margin-top:16px;background:linear-gradient(106deg,#fff,#edf4ff)}
+.batchPlace{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:13px}
+.multiItem{border:1px solid #cddbf1;border-radius:12px;margin:12px 0 15px;padding:15px;scroll-margin-top:10px;min-width:0}
+.multiHead{justify-content:space-between}
+.multiItem .check{margin:10px 0}
+.multiHead small{overflow-wrap:anywhere}
+.multiPictures{display:flex;overflow:auto;gap:8px}
+.multiPictures .fullLabel{min-width:100%;height:180px;display:flex;justify-content:center}
+.multiPictures .fullLabel img{width:100%;height:100%;object-fit:contain}
+.multiSuggestions .btn{white-space:normal;height:auto;text-align:left;overflow-wrap:anywhere;max-width:100%;min-height:36px}
+.multiInfo{margin:8px 0}
+.multiInfo.warnText,.multiWarning .check{color:#9a490d}
+.multiItem .inputs{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#multiRows .field,#multiRows .field input,.batchPlace .field,.batchPlace input{min-width:0;margin:0}
+#multiRows .field input,.batchPlace input{width:100%}
+@media(max-width:650px){
+ .multiItem .inputs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .multiItem{padding:10px}
+ .assistButtons{gap:6px}
+ .assistButtons .btn{font-size:13px;padding:0 9px}
+ .batchPlace .field{font-size:12px}
+ .batchEntry{padding:14px}
+ .multiPictures .fullLabel{height:148px}
+}
+
+
+.waiting #multiStatus .btn{pointer-events:auto}
+#multiStatus:has(button){position:sticky;top:0;z-index:2;background:#f2f7ff;padding:6px 10px;border-radius:8px}
+#multiRows[inert]{opacity:.7}
+@media(max-width:360px){
+ .dialog:has(#multiRows) .dialog-foot .btn,.dialog:has(#sheetMap) .dialog-foot .btn{padding:0 10px;gap:5px;font-size:13px}
+}
+
+#sdsRelated:not(:empty){margin:12px 0;background:#edf4ff;border-radius:8px;padding:12px;color:#153f7e;font-size:13px;overflow-wrap:anywhere}
+#sdsRelated small{display:block}
+#sdsRelated select{max-width:100%}

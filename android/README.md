@@ -1,12 +1,18 @@
-# Lab Manager Fdu · Android 0.3.4
+# Lab Manager Fdu · Android 0.4.0
 
-[下载签名 APK](https://github.com/Taotaq/Lab-Manager-Fdu/releases/download/android-v0.3.4/Lab-Manager-Fdu-0.3.4.apk) · [校验文件](https://github.com/Taotaq/Lab-Manager-Fdu/releases/download/android-v0.3.4/Lab-Manager-Fdu-0.3.4.apk.sha256) · [网页版](https://lab-manager-fdu.auburnmonk4.chatgpt.site/)
+[下载签名 APK](https://github.com/Taotaq/Lab-Manager-Fdu/releases/download/android-v0.4.0/Lab-Manager-Fdu-0.4.0.apk) · [校验文件](https://github.com/Taotaq/Lab-Manager-Fdu/releases/download/android-v0.4.0/Lab-Manager-Fdu-0.4.0.apk.sha256) · [网页版](https://lab-manager-fdu.auburnmonk4.chatgpt.site/)
 
 支持 Android 8.0 及以上版本，建议使用新版系统 WebView。APK 使用项目独立签名，未通过应用商店分发。使用系统浏览器下载并通过系统安装界面安装。如设备由机构管理，请按设备管理要求操作。
 
 ## 本次更新
 
-「我的 → 整理标签文字」新增一键导入。管理员整理单瓶标签后，点「一键导入」可把候选值带入新增试剂表单。对照标签，填写位置并确认入库。实际余量留空会标为待核实，遇到同名或同 CAS 会提示确认是否为另一瓶。修改原文后需重新整理。成员及只读账号仍可整理文字。
+管理员登录共享台账后从「我的」进入对应功能。Windows 本地版也支持这三项操作。安卓离线清单继续使用原有单机流程。
+
+- **拍照建账 → 批量处理**。一次选择最多 20 张单瓶标签，每瓶可补拍。先由 OCR 生成草稿，选中后可统一填入空白位置。可选的 AI 整理只处理每瓶第一张标签，DeepSeek 读取 OCR 文字，千问视觉模型读取压缩照片。每瓶最多调用一次，整批授权后可停止后续调用。已有值优先，差异需点选。逐瓶核实并勾选，同名或同 CAS 另行确认，最后按瓶提交。成功项立即入库，失败项保留原草稿。关闭批量窗口会丢弃未提交的表单修改。
+- **新增或编辑试剂 → 浓度与化学性质 → 从 SDS 提取化学性质**。填写资料名称、版本和页码，粘贴同一产品及浓度对应的原文摘录，最多 5,400 字，每条候选不超过 200 字。支持本地查找和 AI 选择原文行。展开时可查看名称、CAS、厂家、纯度及浓度字段相同的在库记录和资料出处，空字段也可能相同，请独立核对适用性。确认适用条件、勾选候选、保存表单。仅保存选用的原文与来源，不上传完整 PDF，不依据名称自动判定性质。请对照实际产品及实验室认可的资料复核。
+- **Excel 导入 → 智能匹配旧表**。读取首个工作表的前 20 个非空行供选择表头。使用不超过 5 MB 的 .xlsx，最多 2,000 行数据、60 列，一行一瓶。支持「500 g」「规格(g)」「302 / A03 / 2」「302室 A03柜 第2层」等写法。可手动匹配或确认后仅向模型发送所选列名与字段字典。请核对表头选择，避免误选敏感数据行。公式、单位冲突、汇总行及重复瓶号会进入问题行。核对预览后才写入有效行。
+
+以上流程均可不用模型完成。启用 AI 时会消耗对应平台的个人额度，商业服务可能收费。仅处理实验室允许共享和发送的资料。
 
 ## 个人大模型 API
 

@@ -108,6 +108,134 @@ def check_label_import():
     assert page.evaluate("db.bottles.length")==19
     print('PASS one-click label import, no automatic stock changes, duplicate warning')
 
+def check_assist():
+    # Isolated synthetic inventory. Only the provider is stubbed.
+    import io,uuid
+    from openpyxl import Workbook
+    from samples import label
+    page.set_default_timeout(24000)
+    page.set_viewport_size(dict(width=390,height=830))
+    marker=uuid.uuid4().hex[:6]
+    calls=[]
+    def mock(route):
+        prompt=route.request.post_data_json['body']['messages'][0]['content']
+        calls.append(prompt)
+        if 'dictionary' in prompt:
+            assert 'private-value' not in prompt
+            data={'columns':{'5':'batch','6':'constructor'}}
+        elif '安全技术说明书原文' in prompt:
+            data={'acid':2,'hazard':'fabrication','redox':900}
+        else:
+            data={'name':'模型建议','formula':'NaCl','amount':500,'hazard':'ignored'}
+        route.fulfill(json={'text':json.dumps(data)})
+    page.route('**/api/llm',mock)
+    click('go:profile')
+    click('ai:open')
+    page.select_option('[name=provider]','deepseek')
+    fill(secret='mock-isolated-key')
+    page.click('[form=llmForm]')
+    ready()
+    click('close')
+    def accept():
+        page.once('dialog',lambda d:d.accept())
+    def show(tag):
+        page.wait_for_timeout(300)
+        assert page.evaluate("document.querySelector('.dialog-body').scrollWidth<=document.querySelector('.dialog-body').clientWidth+1"),tag
+        save(tag)
+    click('go:review')
+    book=Workbook()
+    ws=book.active
+    ws.append(['旧表'])
+    ws.append(['药品名称','包装规格','存放位置','实际余量','实验室批次号','瓶数','瓶号'])
+    ws.append(['样例'+marker,'500 g','302 / A03 / 2','0 g','private-value',1,marker])
+    ws.append(['单位冲突','500 g','302 / A03 / 2','12 mL','',1,''])
+    ws.append(['汇总行','500 g','302 / A03 / 2','100 g','',3,''])
+    ws.append(['含公式','=1+2','302 / A03 / 2','100 g','',1,''])
+    ws.append(['重复样例','500 g','302 / A03 / 2','0 g','',1,marker])
+    buf=io.BytesIO()
+    book.save(buf)
+    page.locator('#smartFile').set_input_files(dict(name='旧台账.xlsx',mimeType='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer=buf.getvalue()))
+    ready()
+    assert page.input_value('#sheetHead')=='1'
+    accept()
+    click('assist:suggest')
+    assert page.locator('#sheetMap select').nth(4).input_value()=='batch'
+    show('smart-sheet')
+    click('assist:preview')
+    assert page.evaluate('preview.rows.filter(r=>!r.error).length')==1
+    assert page.evaluate("preview.rows[0].raw.amount==='0' && preview.rows[0].raw.floor==='2' && preview.rows[4].duplicate")
+    click('confirmBatch')
+    assert page.evaluate("id=>get(id).amount===0&&get(id).batch==='private-value'",marker.upper())
+    page.evaluate('id=>detail(id)',marker.upper())
+    click('edit:'+marker.upper())
+    page.fill('[name=cas]','7647-14-5')
+    page.locator('.chem>summary').click()
+    page.locator('#sdsPanel>summary').click()
+    page.fill('#sdsRef','演示资料 · V1 · 第 3 页')
+    page.fill('#sdsText','仅用于软件测试\n酸碱性：模拟摘录甲\n危险性分类：模拟摘录乙')
+    click('assist:localSds')
+    assert page.locator('.sdsChoice').count()==2
+    accept()
+    click('assist:aiSds')
+    assert page.locator('.sdsChoice').count()==1
+    assert not page.input_value('input[name=acid]')
+    page.check('.sdsChoice input')
+    page.check('#sdsChecked')
+    page.locator('#sdsPanel').evaluate("x=>x.scrollIntoView({block:'start'})")
+    show('smart-sds')
+    click('assist:applySds')
+    assert page.input_value('input[name=acid]')=='酸碱性：模拟摘录甲'
+    assert 'V1' in page.input_value('input[name=acidRef]')
+    submit()
+    assert page.evaluate("id=>db.extra[id].acidRef.includes('摘录第 2 行')",marker.upper())
+    click('go:inventory')
+    page.evaluate('editBottle()')
+    fill(name='样例'+marker,cas='7647-14-5')
+    page.locator('.chem>summary').click()
+    page.locator('#sdsPanel>summary').click()
+    page.wait_for_selector('#sdsRelated select')
+    assert '模拟摘录甲' in page.inner_text('#sdsRelated')
+    assert not page.input_value('input[name=acid]')
+    fill(concentration='实测另核')
+    assert not page.inner_text('#sdsRelated')
+    click('close')
+    click('go:scan')
+    def file(n):
+        return dict(name='试剂'+n+'.png',mimeType='image/png',buffer=label(browser,batch='T'+marker+n))
+    page.locator('#photos').set_input_files([file('1'),file('2')])
+    ready()
+    assert page.locator('.draftRow').count()>=2
+    total=page.evaluate('db.bottles.length')
+    click('assist:batch')
+    for row in page.locator('.multiItem').all()[2:]:
+        row.locator('.multiPick').uncheck()
+    for k,v in [('room','302'),('cabinet','A08'),('floor','3')]:
+        page.fill('.batchPlace [name='+k+']',v)
+    click('assist:fill')
+    accept()
+    click('assist:group')
+    assert len(calls)==4,len(calls)
+    rows=page.locator('.multiItem').all()[:2]
+    for row in rows:
+        assert not row.locator('[name=amount]').input_value()
+        assert row.locator('[name=formula]').input_value()=='NaCl'
+        assert row.locator('[name=cabinet]').input_value()=='A08'
+        row.locator('[name=name]').fill('同名示例'+marker)
+        row.locator('[name=cap]').fill('500')
+        row.locator('[name=unit]').select_option('g')
+        row.locator('[name=cas]').fill('7647-14-5')
+    show('smart-photos')
+    click('assist:commit')
+    assert page.evaluate('db.bottles.length')==total
+    for row in rows:
+        row.locator('.multiOK').check()
+        row.locator('.multiWarning input').check()
+    accept()
+    click('assist:commit')
+    assert page.evaluate('db.bottles.length')==total+2
+    assert page.evaluate("key=>db.bottles.filter(b=>b.name===key).every(b=>b.amount===null&&b.source==='拍照建账')",'同名示例'+marker)
+    print('PASS smart import, redacted sheet headers, SDS evidence, photo batch, duplicate and verification checks')
+
 def check_scan():
     from samples import label
     page.set_default_timeout(20000)
@@ -155,7 +283,7 @@ def check_scan():
     save('v3mobilephoto')
     assert page.evaluate("document.querySelector('.dialog-body').scrollWidth<=document.querySelector('.dialog-body').clientWidth+1")
     page.set_viewport_size(dict(width=1440,height=950))
-    page.locator('.chem summary').click()
+    page.locator('.chem>summary').click()
     fill(acid='测试字段')
     page.check('#distinct')
     page.check('#verified')
@@ -323,6 +451,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
             assert page.evaluate("db.bottles.length")==18
             assert page.evaluate("get('FDU-0001').amount")==350
             check_label_import()
+            check_assist()
             assert not errors,errors
             print('PASS restart and persistence')
         except Exception:

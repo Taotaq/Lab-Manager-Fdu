@@ -30,7 +30,7 @@ if not key.exists() or not pw.exists():
     raise SystemExit("Missing release signing files. Use --new-key once for a new application.")
 out=root/"build"
 out.mkdir(exist_ok=True)
-apk=out/"Lab-Manager-Fdu-0.3.4.apk"
+apk=out/"Lab-Manager-Fdu-0.4.0.apk"
 with tempfile.TemporaryDirectory() as tmp:
     t=Path(tmp)
     classes=t/"classes"

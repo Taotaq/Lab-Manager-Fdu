@@ -30,6 +30,69 @@ ALIAS.update({'名称':'name','中文名':'name','试剂名':'name','cas':'cas',
               '规格数值':'cap','标称规格':'cap','实际余量':'amount','剩余量':'amount','当前余量':'amount','层数':'floor',
               '试剂柜':'cabinet','柜子编号':'cabinet','品牌':'brand','编号':'id','纯度/等级':'grade','有效期至':'exp'})
 
+def validate_entry(entry,ids,keys,counts):
+    raw=entry['raw']
+    b=normalize(raw)
+    properties(raw)
+    key=None
+    if not b['id']:
+        digest=sha256(json.dumps(b,sort_keys=True).encode()).hexdigest()
+        counts[digest]+=1
+        key=digest+':'+str(counts[digest])
+    if b['id'] in ids or key in keys:
+        entry['duplicate']=True
+        entry['error']='瓶号已存在或在表中重复' if b['id'] else '无瓶号记录与已导入行相同'
+    else:
+        if b['id']:
+            ids.add(b['id'])
+        entry.update(item=b,key=key)
+
+def smart_grid(content):
+    """Read cell literals and retain source row numbers. Never evaluate formulas."""
+    try:
+        with ZipFile(BytesIO(content)) as z:
+            require(len(z.infolist())<500 and sum(f.file_size for f in z.infolist())<=32*1024**2,'工作簿解压后过大')
+        wb=load_workbook(BytesIO(content),read_only=True,data_only=False,keep_links=False)
+        try:
+            ws=wb.worksheets[0]
+            require((ws.max_column or 0)<=60 and (ws.max_row or 0)<=2020,'请检查行数和列数')
+            rows=[]
+            for n,cells in enumerate(ws.iter_rows(max_col=61,max_row=2021),1):
+                if not any(c.value is not None for c in cells):
+                    continue
+                require(n<=2020 and cells[60].value is None,'最多 2,000 行数据、60 列')
+                values=[text(c.value) for c in cells[:60]]
+                rows.append(dict(row=n,values=values,invalid=any(c.data_type in ('f','e') for c in cells)))
+            width=max((i+1 for r in rows for i,v in enumerate(r['values']) if v),default=0)
+            for r in rows:
+                r['values']=r['values'][:width]
+            return rows
+        finally:
+            wb.close()
+    except ValueError:
+        raise
+    except Exception as exc:
+        raise ValueError('无法读取文件，请使用未加密的 .xlsx 工作簿') from exc
+
+def smart_preview(items,conn):
+    require(isinstance(items,list) and 0<len(items)<=2000,'请检查数据行数')
+    ids={r[0].upper() for r in conn.execute('SELECT id FROM bottles')}
+    keys={r[0] for r in conn.execute('SELECT fingerprint FROM bottles WHERE fingerprint IS NOT NULL')}
+    counts=Counter()
+    rows=[]
+    for r in items:
+        require(isinstance(r,dict) and isinstance(r.get('row'),int) and isinstance(r.get('raw'),dict),'行格式错误')
+        raw=r['raw']
+        require(all(isinstance(v,str) or k=='invalid' and isinstance(v,bool) for k,v in raw.items()),'单元格格式错误')
+        entry=dict(row=r['row'],raw=raw,error='',duplicate=False)
+        try:
+            require(not raw.get('invalid'),'请检查公式、单位、瓶数或借出状态')
+            validate_entry(entry,ids,keys,counts)
+        except ValueError as exc:
+            entry['error']=str(exc)
+        rows.append(entry)
+    return rows
+
 def parse(content,conn):
     try:
         with ZipFile(BytesIO(content)) as z:
@@ -63,20 +126,7 @@ def parse(content,conn):
                         raise ValueError('请先核对借出或归档状态，不能直接入库')
                     if h=='状态' and text(row[i].value) in ('借出中','已归档','归档'):
                         raise ValueError('请先核对借出或归档状态')
-                b=normalize(raw)
-                properties(raw)
-                key=None
-                if not b['id']:
-                    digest=sha256(json.dumps(b,sort_keys=True).encode()).hexdigest()
-                    counts[digest]+=1
-                    key=digest+':'+str(counts[digest])
-                if b['id'] in ids or key in keys:
-                    entry['duplicate']=True
-                    entry['error']='瓶号已存在或在表中重复' if b['id'] else '无瓶号记录与已导入行相同'
-                else:
-                    if b['id']:
-                        ids.add(b['id'])
-                    entry.update(item=b,key=key)
+                validate_entry(entry,ids,keys,counts)
             except ValueError as exc:
                 entry['error']=str(exc)
             rows.append(entry)

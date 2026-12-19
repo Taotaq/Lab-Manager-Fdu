@@ -7,7 +7,7 @@ from waitress import create_server
 import threading
 from ledger import (SCHEMA, FIELDS, clean, require, position, normalize, insert, update, present, now)
 import scans
-from sheets import parse, workbook
+from sheets import parse, workbook, smart_grid, smart_preview
 
 HERE=Path(__file__).resolve().parent
 DATA=Path(os.environ.get("LAB_FDU_DATA",HERE.parent.parent/"本地数据"))
@@ -91,7 +91,7 @@ def ui(name):
         return send_file(HERE.parent/name)
     if name in ['campus.png','fdu.png','serif.ttf']:
         return send_file(HERE.parent/'assets'/name)
-    if name in ['model.js','view.js','flows.js','work.js','main.js','v02.css','scan.css','scan.js','camera.js','llm.js','llm.css']:
+    if name in ['model.js','view.js','flows.js','work.js','main.js','v02.css','scan.css','scan.js','camera.js','llm.js','llm.css','assist.js','assist.css']:
         return send_file(HERE/name)
     if name=='icons.js':
         return app.response_class('const icons='+(HERE.parent/'icons.json').read_text(encoding='utf8')+';',mimetype='application/javascript')
@@ -198,14 +198,25 @@ def bottle():
         scans.save_properties(g.c,data['id'],data)
     return jsonify(ok=True)
 
-@app.post('/api/preview')
-def preview():
-    admin()
+def read_excel_file():
     f=request.files.get('file')
     require(f and f.filename.lower().endswith('.xlsx'),'请选择 .xlsx 格式文件')
     content=f.read()
     require(len(content)<=5*1024*1024,'文件超过 5 MB')
-    rows=parse(content,g.c)
+    return content
+
+@app.post('/api/sheet')
+def read_sheet():
+    admin()
+    return jsonify(rows=smart_grid(read_excel_file()))
+
+@app.post('/api/preview')
+def preview():
+    admin()
+    if request.is_json:
+        rows=smart_preview(request.json.get('rows'),g.c)
+    else:
+        rows=parse(read_excel_file(),g.c)
     token=secrets.token_hex(16)
     g.c.execute('DELETE FROM previews WHERE created<? OR owner=?',(now()-3600000,g.user['name']))
     g.c.execute('INSERT INTO previews VALUES(?,?,?,?)',(token,g.user['name'],now(),json.dumps(rows,ensure_ascii=False)))

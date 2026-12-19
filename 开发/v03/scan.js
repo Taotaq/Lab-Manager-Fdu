@@ -1,5 +1,6 @@
 let tray=[],visionModel='',editing=null,photoIndex=0,opened=0,scanMessages=[];
 function cancelReview(){
+ if(modal==='multiScan'&&$('multiRows')?.dataset.dirty&&!confirm('尚未提交的批量修改将丢失，原始草稿仍保留。关闭吗？'))return;
  if($('scanForm')?.dataset.dirty&&!confirm('未保存的修改会丢失。关闭复核窗口？'))return;
  closeModal()
 }
@@ -10,8 +11,8 @@ async function enterScans(){
 }
 const propKeys={acid:'酸碱性',redox:'氧化还原性',hazard:'危险性分类'};
 function propertyInputs(b){
- return `<details class="chem" ${Object.keys(propKeys).some(k=>b[k])?'open':''}><summary>浓度与化学性质 · 选填</summary>
- <p>按当前产品及浓度核对厂家 SDS 或实验室核准资料。缺少依据请留空。</p><div class="inputs">
+ return `<details class="chem" ${Object.keys(propKeys).some(k=>b[k])?'open':''}><summary>浓度与化学性质 · SDS 提取</summary>
+ <p>按当前产品及浓度核对厂家 SDS 或实验室核准资料。缺少依据请留空。</p>${labAssist.sdsPanel()}<div class="inputs">
  ${input('concentration','浓度',b.concentration,'placeholder="按标签原文填写" maxlength="200"')}<span></span>
  ${Object.entries(propKeys).map(([k,t])=>input(k,t,b[k],'maxlength="200" placeholder="待核实"')+input(k+'Ref',t+'来源',b[k+'Ref'],'maxlength="200" placeholder="产品、资料名、版本及页码"')).join('')}</div></details>`
 }
@@ -26,12 +27,13 @@ const scanKeys={concentration:'浓度',name:'名称',cas:'CAS',cap:'规格',grad
 function scanPage(){
  return title('拍照建账','单瓶标签识别 · 复核确认后入库',btn('new','手动登记','pencil'))+
  `<section class="card scanIntro"><div class="captureArt">${bottle({style:3,formula:'NaCl'})}${ic('scan',110)}</div>
- <div><h2>上传试剂瓶标签</h2><p>一张一瓶，可拖入多张。正反面请在同一草稿中补拍。</p>
+ <div><h2>上传试剂瓶标签</h2><p>一张一瓶，可拖入多张并批量复核。正反面请在同一草稿中补拍。</p>
  <div class="actions">${btn('photo:photos','选择照片','image-up','primary')}${btn('photo:camera','拍照','camera')}</div>
  ${fileInput('photos','multiple')}${fileInput('camera','capture="environment"')}
  <small>JPG、PNG、WebP　·　每张 ≤ 12 MB　·　每批最多 20 张</small></div>
  <div class="localInfo">${ic('shield-check',23)}<strong>本机离线识别</strong><p>RapidOCR · 中文 / English</p><small>${visionModel?'可对照 '+esc(visionModel):''}</small>${btn('ai:open','个人大模型 API','settings-2','link')}</div></section>
  <div id="scanProgress" role="status">${scanMessages.map(m=>`<p>${esc(m)}</p>`).join('')}</div>
+ ${tray.length?`<section class="card batchEntry"><div><h2>批量复核</h2><p>逐瓶核对标签，统一填写位置，勾选后入库。</p></div>${btn('assist:batch','批量处理','clipboard-check','primary')}</section>`:''}
  <section class="card queue"><div class="section-title"><h2>待复核　${badge(tray.length+' 瓶','blue')}</h2>${btn('go:scan','刷新','refresh-cw','link')}</div>
  ${tray.map((d,i)=>{
  const f=d.fields,missing=['name','cas','cap'].filter(k=>!f[k]).map(k=>scanKeys[k]);

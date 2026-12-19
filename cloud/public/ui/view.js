@@ -9,10 +9,10 @@ function shell(){
  <div class="side-nav">${navItem('home')}<h5>试剂管理</h5>${['inventory','cabinets','records',...(admin?['scan','review']:[])].map(navItem).join('')}
  <h5>统计与提醒</h5>${navItem('alerts')}${navItem('reports')}</div>
  <div class="side-bottom"><div class="motto"><span>博学而笃志</span><span>切问而近思</span></div>${btn('help','使用帮助','circle-help')}
- <div class="demo"><span><i></i>共享台账</span><small>V0.3</small><button data-do="reload" title="刷新台账" aria-label="刷新台账">${ic('refresh-cw',15)}</button></div></div></aside>
+ <div class="demo"><span><i></i>共享台账</span><small>V0.4</small><button data-do="reload" title="刷新台账" aria-label="刷新台账">${ic('refresh-cw',15)}</button></div></div></aside>
  <div class="workspace"><header>
  <div class="lab">${ic('building-2',19)}<strong>复旦大学药学院</strong><span class="separator"></span>试剂管理</div>
- <div class="small-brand">${logo()}<small>V0.3</small></div>
+ <div class="small-brand">${logo()}<small>V0.4</small></div>
  <button class="quick" data-do="search" aria-label="全局搜索">${ic('search',17)}<span>搜索试剂、CAS 号或位置</span><kbd>Ctrl K</kbd></button>
  <button class="round device" data-do="device" title="切换手机预览" aria-label="切换手机预览">${ic('smartphone',20)}</button>
  <button class="round notif" data-do="go:alerts" title="预警中心" aria-label="预警中心">${ic('bell',20)}${db.bottles.some(warn)?'<i></i>':''}</button>
