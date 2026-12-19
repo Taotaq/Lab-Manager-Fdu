@@ -1,0 +1,48 @@
+.scanIntro{display:flex;align-items:center;gap:32px;padding:30px 36px;background:linear-gradient(110deg,#ecf3ff,#fff 64%)}
+.scanIntro p,.reviewGrid p,.chem p{font-size:13px;color:#506689;margin:7px 0 14px;line-height:1.6}
+.scanIntro small,.draftRow small{display:block;font-size:12px;color:#637795;margin-top:10px}
+.captureArt{position:relative;display:grid;place-items:center;width:124px;height:140px;color:#3260a7;flex-shrink:0}
+.captureArt svg{grid-area:1/1}.captureArt .bottle{width:61px;height:92px}.captureArt .icon{stroke-width:.7}
+.localInfo{margin-left:auto;border-left:1px solid var(--line);padding:12px 25px 12px 34px;color:#18468d}
+.localInfo strong{margin-left:8px}.localInfo svg{vertical-align:middle}
+.queue{margin-top:20px}.draftRow{display:grid;grid-template-columns:88px minmax(130px,1fr) 160px 170px auto;gap:16px;padding:16px 24px;align-items:center;overflow-wrap:anywhere}
+.draftRow+.draftRow{border-top:1px solid var(--line)}
+.draftRow .pill{justify-self:start}.draftTime{font-size:13px;color:#485f80}
+.labelThumb{border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#f5f8ff;height:66px}
+.labelThumb img{height:100%;width:100%;object-fit:contain}
+#scanProgress:not(:empty),#scanStatus:not(:empty){background:#e9f2ff;color:#174492;font-size:13px;padding:12px 18px;border-radius:8px;margin-top:12px;overflow-wrap:anywhere}
+.dialog.wide:has(.reviewGrid){width:min(1160px,100%)}
+.reviewGrid{display:grid;grid-template-columns:minmax(0, .86fr) minmax(0,1fr);gap:28px}
+.reviewGrid #scanPhoto{position:sticky;top:0;align-self:start;max-height:calc(100dvh - 224px);overflow:auto}
+.photoNav,.candidates{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.photoNav .btn{font-size:12px;height:32px;padding:0 11px}
+.fullLabel{position:relative;display:grid;place-items:center;background:#edf2fa;border-radius:10px;margin:10px 0;border:1px solid #d7e1ef;overflow:hidden}
+.fullLabel img{width:100%;height:clamp(180px,35vh,410px);object-fit:contain}
+.fullLabel span{display:flex;gap:6px;align-items:center;background:#143665dc;color:white;font-size:12px;position:absolute;right:9px;bottom:9px;padding:5px 8px;border-radius:5px}
+.readout{border-top:1px solid var(--line);margin:10px 0;padding:14px 0 2px;overflow-wrap:anywhere;font-size:13px}
+.readout details,.chem{margin-top:12px}.readout details div{padding:6px 0;border-top:1px solid var(--line)}
+.readout details small{float:right;color:#657da0}
+.candidates{margin:11px 0}.candidates button{color:#15478c;background:#edf4ff;padding:6px 9px;border-radius:5px;font-size:12px;overflow-wrap:anywhere;text-align:left}
+.candidates button:enabled:hover{background:#dceaff}
+.chem,.dialog .inputs label:has([name=note]){grid-column:1/-1}
+.chem{margin:0;padding:11px 14px;border-radius:7px;background:#f3f6fb}
+.chem summary,.readout summary{cursor:pointer;font-size:13px;color:var(--brand);font-weight:600}
+.dialog.wide .chem .inputs label:last-child{grid-column:auto}
+#scanForm .field{min-width:0}#scanForm h3{font-size:17px}
+#scanForm .field input,#scanForm .field select{height:36px;min-width:0}
+#scanForm .error,.reviewGrid .warnText{color:#a14512}
+#matchNotice p{font-size:12px;margin:8px 0 0}
+.dialog:has(.reviewGrid) .dialog-foot .link{margin-right:auto;color:#a23c33}
+@container(max-width:1170px){.localInfo{display:none}.draftRow{grid-template-columns:68px minmax(120px,1fr) 130px auto auto}}
+@container(max-width:850px){
+ .reviewGrid{display:block}.reviewGrid #scanPhoto{position:static;max-height:none;overflow:visible;margin-bottom:20px}
+ .fullLabel img{height:245px}.draftTime{display:none}.draftRow{grid-template-columns:70px minmax(100px,1fr) auto auto}
+}
+@container(max-width:620px){
+ .scanIntro{padding:22px 19px;gap:12px}.captureArt{display:none}.scanIntro small{font-size:11px}
+ .draftRow{padding:13px;gap:10px;grid-template-columns:52px minmax(80px,1fr) auto}.draftRow .pill{display:none}.draftRow small{margin-top:4px;font-size:11px}
+ .draftRow .btn{padding:0}.draftRow strong{font-size:14px}
+ .reviewGrid .photoNav .btn,.dialog:has(.reviewGrid) .dialog-foot .btn{font-size:12px;padding:0 8px;gap:4px}
+ .dialog:has(.reviewGrid) .dialog-foot{padding:10px 8px;gap:4px}.dialog:has(.reviewGrid) .dialog-foot .link .icon{display:none}
+}
+@container(max-width:370px){.reviewGrid .inputs{grid-template-columns:minmax(0,1fr)}.reviewGrid .chem span{display:none}}

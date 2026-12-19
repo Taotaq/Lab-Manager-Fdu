@@ -6,3 +6,9 @@ __pycache__/
 *.xlsx
 ~$*
 
+.env*
+.dev.vars*
+.wrangler/
+node_modules/
+wrangler.toml
+*.log

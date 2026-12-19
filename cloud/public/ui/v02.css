@@ -1,0 +1,85 @@
+@font-face{font-family:LabSerif;font-weight:700;font-display:swap;src:url('/ui/serif.ttf') format('truetype')}
+.seal{background-image:url('/ui/fdu.png')}
+.campus{background-image:url('/ui/campus.png')}
+a.btn{text-decoration:none}
+body.waiting{cursor:progress}
+.waiting .btn{pointer-events:none}
+body:has(.gate){background:linear-gradient(135deg,#eef3fb,#d8e4f7)}
+.gate{min-height:100dvh;display:grid;place-items:center;padding:34px 18px}
+.access{width:min(100%,960px);min-height:555px;background:white;border-radius:20px;box-shadow:0 24px 90px #12367417;overflow:hidden;display:grid;grid-template-columns:1.12fr 1fr}
+.gate-art{isolation:isolate;position:relative;overflow:hidden;background:linear-gradient(148deg,#08275f,#103d72 45%,#092947 66%);color:#fff}
+.gate-art .campus{width:100%;max-width:none;bottom:0;top:auto;height:62%;background-position:76% center;mask-image:linear-gradient(transparent,#000 24%)}
+.gate-art .molecule{opacity:.12;left:26%;height:41%;top:10%}
+.intro{margin:62px 44px}
+.intro span{font:13px Georgia;letter-spacing:.24em;color:#bfd3f6}
+.intro h1{color:white;font-size:34px;letter-spacing:.12em;margin:20px 0 12px}
+.intro p{font:16px var(--serif);letter-spacing:.16em;color:#d7e3fd}
+.access>section{padding:35px 49px;display:flex;flex-direction:column;justify-content:center}
+.access .brand{justify-content:flex-start;height:auto;min-height:0;margin:6px 0 30px}
+.access h2{font:700 23px var(--serif);margin-bottom:6px}
+.access p{font-size:13px}
+.access form .btn{width:100%;height:43px;margin:23px 0}
+.access>section>small{text-align:center;font-size:11px}
+.access input:not([type=hidden]){height:43px}
+.dialog.wide{width:min(100%,720px)}
+.dialog.wide .inputs .field{margin:0}
+.dialog.wide .inputs{gap:13px 20px}
+.dialog.wide .inputs label:last-child{grid-column:1/-1}
+.dialog input[readonly]{background:#f2f5fb}
+.users>div{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:10px 0}
+.users strong{margin-right:auto}
+.editTools{justify-content:flex-end;margin:-5px 0 15px}
+.start,.importer{padding:28px}
+.start{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;text-align:center;min-height:295px}
+.start p{max-width:390px;font-size:14px}
+.start h2,.importer h2{font:700 21px var(--serif)}
+.start .tile,.importer .tile{width:58px;height:58px;border-radius:18px}
+.importer .upload{padding:40px 20px}
+.importer .tile,.importer .upload .btn{margin:0 auto 15px}
+.importer p{margin-top:6px}
+.toolbar strong{overflow-wrap:anywhere}
+.import-list .toolbar:last-child{justify-content:flex-end;border-top:1px solid var(--line)}
+.import-list .toolbar:nth-child(2){padding-top:0}
+.import-list .toolbar .tabs{margin-right:auto}
+.cupboard .rack,.cupboard .rack.big{grid-template-rows:none;grid-auto-rows:82px;height:auto;max-height:328px;overflow:auto;flex:auto}
+.cupboard .rack.big{grid-auto-rows:106px;max-height:536px}
+.row-bottles:empty:after{content:"此层暂无试剂";font-size:12px;color:#7d91af;align-self:center;margin-left:15px;letter-spacing:.06em}
+.cupboard .compact{max-width:200px}
+.feed{display:flex;flex-direction:column}
+.feed button{flex:1;min-height:54px}
+.feed .empty{margin:auto}
+.feed .empty p{font-size:13px}
+.activity button{min-width:0}
+.activity small{overflow-wrap:anywhere;white-space:normal}
+.activity:not(.feed) button>div{min-width:120px;flex:1}
+.dialog .activity button{flex-wrap:wrap}
+.import-list .excel td{max-width:290px;white-space:normal;overflow-wrap:anywhere;min-width:88px}
+.import-list .excel td:nth-child(2){min-width:195px}
+.excel td{max-width:380px;white-space:normal;overflow-wrap:anywhere;min-width:100px}
+.excel td:first-child{min-width:145px}
+.profile span:nth-of-type(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:90px}
+.stock td:nth-child(2),.stock td:nth-child(3){max-width:180px;white-space:normal;overflow-wrap:anywhere}
+td .entry .mob, .summary, .match, .users, dd{overflow-wrap:anywhere}
+.entry .mob{white-space:normal}
+main .overview .primary:only-child{display:flex}
+@media(max-width:820px){
+ .access{width:min(100%,430px);grid-template-columns:1fr;min-height:0}
+ .gate-art{height:123px}.gate-art .campus{mask-image:linear-gradient(90deg,transparent,#000 60%);width:68%;height:100%;background-position:73% center}
+ .intro{margin:28px 20px}.intro h1{font-size:19px;letter-spacing:.02em;margin:10px 0}.intro span{letter-spacing:0;font-size:10px}.intro p{display:none}
+ .access>section{padding:26px}.access .brand{margin:0 0 20px}
+}
+@container(max-width:620px){
+ .start,.importer{padding:18px}.start{min-height:235px}.start .btn,.import-list .btn,.page-title .btn{font-size:12px;padding-inline:10px}
+ .start .actions,.dialog-foot,.page-title .actions{flex-wrap:wrap;gap:7px}
+ .cupboard .compact{max-width:136px}
+ .cupboard .rack,.cupboard .rack.big{grid-auto-rows:65px;max-height:268px}
+ .cupboard .rack .row-bottles{min-width:0}
+ .dialog.wide .inputs{gap:10px}
+ .stock td:first-child{overflow-wrap:anywhere}
+ .entry .mob{max-width:38cqw}
+ .activity button small{white-space:normal;overflow-wrap:anywhere}
+ .feed .empty{padding:20px}
+ .toolbar .tabs{flex-wrap:wrap}
+ .overview .actions .btn.primary:not(:only-child){display:none}
+}
+@container(max-width:365px){.start .btn{padding-inline:7px}.start .actions{flex-wrap:wrap;justify-content:center}.overview .btn{font-size:11px}}
