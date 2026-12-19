@@ -10,3 +10,14 @@
 #aiResult{overflow-wrap:anywhere;color:#173c6e}
 .aiHead+.field{margin-top:16px}
 #llmForm .actions{flex-wrap:wrap;gap:8px}
+
+.importHint{margin-top:12px;font-size:13px;color:#365989}
+.importReview details{margin:12px 0 16px;color:var(--brand);font-size:13px}
+.importReview summary{cursor:pointer}
+.importReview p{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px;max-height:155px;overflow:auto}
+#labelDuplicate:not(:empty){padding:10px 12px;border-radius:9px;margin-bottom:14px;background:#fff5df}
+#labelDuplicate .check{color:#81490d;margin:0}
+.dialog:has(#aiResult) .dialog-foot,.dialog:has(#labelDuplicate) .dialog-foot{flex-wrap:wrap}
+@media(max-width:380px){
+ .dialog:has(#aiResult) .dialog-foot .btn,.dialog:has(#labelDuplicate) .dialog-foot .btn{padding-inline:10px;font-size:13px;gap:5px}
+}

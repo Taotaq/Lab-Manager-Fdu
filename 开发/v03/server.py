@@ -174,7 +174,15 @@ def bottle():
     user=g.user['name']
     if data.get('op')=='new':
         admin()
-        code=insert(g.c,user,normalize(data))
+        from_label=data.get('origin')=='ai-label'
+        if from_label and data.get('owner')!=user:
+            abort(403)
+        b=normalize(data)
+        if from_label and data.get('distinct')!='yes':
+            match=g.c.execute("SELECT 1 FROM bottles WHERE archived=0 AND (name=? OR (cas<>'' AND cas=?)) LIMIT 1",
+                              (b['name'],b['cas'])).fetchone()
+            require(not match,'台账中已有同名或同 CAS 试剂，请核对后确认是另一瓶。若未显示确认框，请刷新台账。')
+        code=insert(g.c,user,b,'AI 标签整理 · 人工确认' if from_label else '手工登记')
         scans.save_properties(g.c,code,data)
         return jsonify(id=code)
     if g.user['role']=='viewer' or data.get('op') in ('edit','archive','restore','reconcile') and g.user['role']!='admin':

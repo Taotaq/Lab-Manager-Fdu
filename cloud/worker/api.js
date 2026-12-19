@@ -123,7 +123,13 @@ async function handle(req,env){
  if(path==='bottle'){
   if(d.op==='new'){
    allow()
-   const {b,ops}=create(d,'手工登记')
+   const fromLabel=d.origin==='ai-label'
+   if(fromLabel)check(d.owner===u.name,'登录账号已变化，请重新整理标签',403)
+   const {b,ops}=create(d,fromLabel?'AI 标签整理 · 人工确认':'手工登记')
+   if(fromLabel&&d.distinct!=='yes'){
+    const matches=(await all()).some(x=>!x.archived&&(x.name===b.name||(b.cas&&x.cas===b.cas)))
+    check(!matches,'台账中已有同名或同 CAS 试剂，请核对后确认是另一瓶。若未显示确认框，请刷新台账。',409)
+   }
    await write(ops)
    return reply({id:b.id})
   }

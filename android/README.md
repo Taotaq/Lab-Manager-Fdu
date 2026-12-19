@@ -1,12 +1,12 @@
-# Lab Manager Fdu · Android 0.3.3
+# Lab Manager Fdu · Android 0.3.4
 
-[下载签名 APK](https://github.com/Taotaq/Lab-Manager-Fdu/releases/download/android-v0.3.3/Lab-Manager-Fdu-0.3.3.apk) · [校验文件](https://github.com/Taotaq/Lab-Manager-Fdu/releases/download/android-v0.3.3/Lab-Manager-Fdu-0.3.3.apk.sha256) · [网页版](https://lab-manager-fdu.auburnmonk4.chatgpt.site/)
+[下载签名 APK](https://github.com/Taotaq/Lab-Manager-Fdu/releases/download/android-v0.3.4/Lab-Manager-Fdu-0.3.4.apk) · [校验文件](https://github.com/Taotaq/Lab-Manager-Fdu/releases/download/android-v0.3.4/Lab-Manager-Fdu-0.3.4.apk.sha256) · [网页版](https://lab-manager-fdu.auburnmonk4.chatgpt.site/)
 
 支持 Android 8.0 及以上版本，建议使用新版系统 WebView。APK 使用项目独立签名，未通过应用商店分发。使用系统浏览器下载并通过系统安装界面安装。如设备由机构管理，请按设备管理要求操作。
 
 ## 本次更新
 
-底部「更多」改为「我的」，打开后可在同一页查看账号、角色和借出数量，进入试剂柜、预警、报表、AI 助手与账号设置。管理员还可以拍照建账、导入 Excel、管理成员。小屏可向上滑动查看全部入口。
+「我的 → 整理标签文字」新增一键导入。管理员整理单瓶标签后，点「一键导入」可把候选值带入新增试剂表单。对照标签，填写位置并确认入库。实际余量留空会标为待核实，遇到同名或同 CAS 会提示确认是否为另一瓶。修改原文后需重新整理。成员及只读账号仍可整理文字。
 
 ## 个人大模型 API
 

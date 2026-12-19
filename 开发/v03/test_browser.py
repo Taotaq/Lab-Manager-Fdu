@@ -1,6 +1,6 @@
 """Exercise V0.3 on a throwaway database with the system's Playwright."""
 from pathlib import Path
-import os, subprocess, tempfile, time, urllib.request, socket, sys
+import json, os, subprocess, tempfile, time, urllib.request, socket, sys
 from playwright.sync_api import sync_playwright
 from openpyxl import load_workbook
 
@@ -63,6 +63,50 @@ def upload(path):
     page.locator('#xlsx').set_input_files(path)
     ready()
     page.wait_for_selector('.import-list')
+
+def check_label_import():
+    """Mock only the model. Exercise the actual add form, storage and permissions."""
+    result=dict(name='测试标签样品',en='Sample',cap=500,unit='g',grade='AR ≥99.5%',
+                batch='LABEL-TEST',amount=500,room='invalid',hazard='invalid')
+    calls=[]
+    def respond(route):
+        calls.append(True)
+        route.fulfill(json={'text':json.dumps(result)})
+    page.route('**/api/llm',respond)
+    page.set_viewport_size(dict(width=360,height=740))
+    click('go:profile')
+    click('ai:open')
+    page.select_option('[name=provider]','deepseek')
+    fill(secret='mock-label-only-credential')
+    page.click('[form=llmForm]')
+    ready()
+    def extract():
+        page.fill('#aiText','测试标签样品 500 g')
+        page.once('dialog',lambda d:d.accept())
+        click('ai:extract')
+    extract()
+    click('ai:import')
+    assert page.input_value('[name=grade]')==result['grade']
+    for k in ('amount','room','cabinet','floor','hazard'):
+        assert not page.input_value(f'[name="{k}"]')
+    click('ai:back')
+    assert len(calls)==1 and page.evaluate("db.bottles.length")==18
+    page.fill('#aiText','changed')
+    assert not btn('ai:import').count()
+    extract()
+    click('ai:import')
+    fill(room='302',cabinet='A3',floor=2,name='测试标签样品')
+    submit()
+    assert page.evaluate("db.bottles.some(b=>b.batch==='LABEL-TEST' && b.amount===null && b.source==='AI 标签整理 · 人工确认')")
+    click('go:profile')
+    click('ai:paste')
+    extract()
+    click('ai:import')
+    assert page.locator('[name=distinct]').is_visible()
+    click('ai:back')
+    click('close')
+    assert page.evaluate("db.bottles.length")==19
+    print('PASS one-click label import, no automatic stock changes, duplicate warning')
 
 def check_scan():
     from samples import label
@@ -278,6 +322,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
             login()
             assert page.evaluate("db.bottles.length")==18
             assert page.evaluate("get('FDU-0001').amount")==350
+            check_label_import()
             assert not errors,errors
             print('PASS restart and persistence')
         except Exception:

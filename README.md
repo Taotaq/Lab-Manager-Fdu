@@ -4,7 +4,7 @@
 
 ## 安卓客户端
 
-[下载 Android 0.3.3 APK](https://github.com/Taotaq/Lab-Manager-Fdu/releases/download/android-v0.3.3/Lab-Manager-Fdu-0.3.3.apk) · [版本与校验文件](https://github.com/Taotaq/Lab-Manager-Fdu/releases/tag/android-v0.3.3) · [使用及构建说明](android/README.md)
+[下载 Android 0.3.4 APK](https://github.com/Taotaq/Lab-Manager-Fdu/releases/download/android-v0.3.4/Lab-Manager-Fdu-0.3.4.apk) · [版本与校验文件](https://github.com/Taotaq/Lab-Manager-Fdu/releases/tag/android-v0.3.4) · [使用及构建说明](android/README.md)
 
 支持手机拍照、离线制表和 Excel 导出。内置 WebView 如无法连接云端，可在系统浏览器中登录共享台账。离线清单请及时保存，联网后由管理员核对导入。
 
@@ -20,6 +20,10 @@
 2. 默认选择「复旦 CFFF · 校内」和 `deepseek-v4-flash`。在校园网打开 [CFFF](https://cfff.fudan.edu.cn/)，进入「统一控制台 → 模型服务 → 我的模型」申请个人 API Key。[学校说明](https://newsroom.fudan.edu.cn/_s3/2026/1127/c596a151298/page.psp)
 3. 填写密钥后可先「测试连接」，只发一条测试短句。点「本页启用」后可粘贴单瓶标签原文，管理员还可在拍照复核时点「AI 整理文字」。结果需要对照实物点选确认。模型不决定库存余量、化学性质和危险性。
 4. 在个人设置里可清除密钥。密钥只保留在当前页面内存中，刷新、退出或关闭页面后重新填写。切换平台请重新输入对应密钥，切勿混用校园密钥和商业密钥。
+
+### 一键导入单瓶标签
+
+管理员在「我的 → 整理标签文字」粘贴原文，点击「开始整理」。有可用候选字段时，点「一键导入」即可填写新增试剂表单，此步骤不会再次调用模型。核对实物与原文，补齐位置、规格等必填项后点击「确认入库」。余量留空时标为待核实。已有同名或同 CAS 试剂需确认是另一瓶，原有记录保持不变。台账和流水将来源记为「AI 标签整理 · 人工确认」。成员与只读账号只能整理文字。修改原文后旧候选立即失效。
 
 ### 网络与数据
 
